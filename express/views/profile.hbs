@@ -1,0 +1,137 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link rel="stylesheet" href="/stylesheets/profile.css">
+    <title>Profile page</title>
+</head>
+
+<body>
+    <div class="profile-container">
+        <!-- Profile Section -->
+        <div class="profile-header">
+            <div class="profile-image">
+                {{#if user.profileImage}}
+                <img src="/images/{{user.profileImage}}" alt="Profile Picture" class="profile-pic">
+                {{else}}
+                <p>No Profile Image Uploaded</p>
+                {{/if}}
+            </div>
+
+            <div class="profile-info">
+                <h2>{{user.name}}</h2>
+                <div class="profile-stats">
+                    
+                </div>
+                <p>{{user.email}}</p>
+                <p>Age: {{user.age}}</p>
+                <div class="profile-actions">
+                    <button onclick="updateProfile()">Edit Profile</button>
+                    
+                </div>
+            </div>
+        </div>
+
+        <!-- Post Upload Section -->
+        <div class="post-upload">
+            <div class="upload-box">
+                <div class="upload-circle">+</div>
+                <p>New</p>
+            </div>
+            <h2>ADD POSTS</h2>
+            <input type="file" id="postfile">
+            <input type="text" placeholder="Enter a caption" id="postbio">
+            <button onclick="uploadPosts()">Upload Post</button>
+        </div>
+    </div>
+
+    <!-- Posts Section -->
+    <div class="posts-section">
+        <div class="tabs">
+            <span class="active">POSTS</span>
+            
+        </div>
+
+        <div class="post-grid">
+            {{#each userPosts}}
+            <div class="post-card">
+                <div class="post-header">
+                    <div class="post-user-info">
+                        {{#if ../user.profileImage}}
+                        <img src="/images/{{../user.profileImage}}" alt="Profile Picture" class="mini-profile-pic">
+                        {{else}}
+                        <img src="/images/default-profile.png" alt="Default Profile" class="mini-profile-pic">
+                        {{/if}}
+                        <h3 class="post-username">{{../user.name}}</h3>
+                    </div>
+                </div>
+
+                <img src="/images/{{postimage}}" class="post-image" alt="User Post">
+                <p class="post-bio">{{postbio}}</p>
+                <button class="delete-button" onclick="deletePost('{{_id}}', '{{postimage}}')">Delete</button>
+            </div>
+            {{/each}}
+        </div>
+    </div>
+</body>
+
+
+
+<script>
+    const userid = localStorage.getItem('userid')
+
+    function updateProfile() {
+        window.location.href = `/update/${userid}`
+
+    }
+
+    async function uploadPosts() {
+        const postimage = document.getElementById('postfile').files[0]
+        const postbio = document.getElementById('postbio').value
+        console.log(postimage, postbio)
+
+
+        const formdata = new FormData()
+        formdata.append('postbio', postbio)
+        formdata.append('postimage', postimage)
+        formdata.append('userid', userid)
+
+        try {
+            await fetch('/uploadPost', {
+                method: 'POST',
+                body: formdata
+            })
+            window.location.href = `/profile/${userid}`
+
+        } catch (err) {
+            alert('failed to upload post')
+            console.log(err)
+        }
+    }
+
+    async function deletePost(postId, postImage) {
+        const confirmDelete = confirm("Are you sure you want to delete this post?");
+        if (!confirmDelete) return;
+
+        try {
+            const response = await fetch(`/deletePost/${postId}`, {
+                method: "DELETE",
+                headers: { "Content-Type": "application/json" },
+                body: JSON.stringify({ postImage })
+            });
+
+            if (response.ok) {
+                alert("Post deleted successfully!");
+                window.location.reload(); // Refresh the page to update the UI
+            } else {
+                alert("Failed to delete post.");
+            }
+        } catch (error) {
+            console.error("Error deleting post:", error);
+        }
+    }
+</script>
+
+</html>

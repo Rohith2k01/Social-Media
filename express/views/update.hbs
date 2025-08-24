@@ -1,0 +1,55 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link rel="stylesheet" href="/stylesheets/update.css">
+    <title>Document</title>
+    
+</head>
+
+<body>
+    <div class="container">
+        <h1 class="title">Update Page</h1>
+
+        <div class="update-box">
+            <h3 class="update-heading">Update Your Details</h3>
+
+            <form action="/update" class="form-box" method="post" enctype="multipart/form-data">
+                <input type="hidden" value="{{user._id}}" name="userid">
+
+                <div class="input-group">
+                    <label for="name">Name</label>
+                    <input class="inputs" type="text" value="{{user.name}}" name="name">
+                </div>
+
+                <div class="input-group">
+                    <label for="email">Email</label>
+                    <input class="inputs" type="email" value="{{user.email}}" name="email">
+                </div>
+
+                <div class="input-group">
+                    <label for="age">Age</label>
+                    <input class="inputs" type="number" value="{{user.age}}" name="age">
+                </div>
+
+                <div class="input-group">
+                    <label for="profileImage">Profile Image</label>
+                    <input class="inputs file-input" type="file" name="profileImage">
+                </div>
+
+                <button class="update-btn">Update</button>
+            </form>
+        </div>
+    </div>
+</body>
+
+
+</html>
+
+
+
+
+
+
+

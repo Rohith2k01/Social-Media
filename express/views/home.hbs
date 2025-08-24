@@ -1,0 +1,123 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link rel="stylesheet" href="/stylesheets/home.css">
+    <title>Home Page</title>
+
+</head>
+
+<body>
+    {{! views/home.hbs }}
+    {{! This page will be inserted into the layout }}
+
+    <div id="postsContainer"></div>
+
+</body>
+<script>
+    const userID = "{{userid}}";
+    console.log(userID);
+    localStorage.setItem('userid', userID);
+
+
+    function getProfile() {
+        window.location.href = `/profile/${userID}`;
+    }
+
+
+    async function fetchPosts() {
+    try {
+        const userID = localStorage.getItem('userid');
+        const response = await fetch('/getPosts', {
+            headers: { 'userid': userID }
+        });
+
+        if (!response.ok) {
+            throw new Error(`HTTP error! Status: ${response.status}`);
+        }
+
+        const data = await response.json();
+        if (!data.success || !Array.isArray(data.posts)) {
+            throw new Error("Invalid response from server");
+        }
+
+        const posts = data.posts;
+        if (posts.length === 0) {
+            console.log("No posts available");
+            return;
+        }
+
+        const postsContainer = document.getElementById('postsContainer');
+        postsContainer.innerHTML = '';
+
+        posts.forEach(post => {
+            const postDiv = document.createElement('div');
+            postDiv.classList.add('postcontainer');
+
+            let likeIconColor = post.userHasLiked ? 'red' : 'black';
+
+            postDiv.innerHTML = `
+                <div class="profilesection">
+                    ${post.profileImage
+                    ? `<img src="/images/${post.profileImage}" alt="Profile Picture" class="profilepic">`
+                    : `<p>No Profile Image</p>`}
+                    <h3>${post.username}</h3>
+                </div>
+                <img src="/images/${post.postimage}" alt="Post Image" class="postimage">
+                <br>
+                <br>
+                <div class="like-section">
+                    <span class="like-icon" id="like-${post._id}" style="color: ${likeIconColor}; cursor: pointer;">
+                        ❤️
+                    </span>
+                    <span id="like-count-${post._id}">${post.likes} likes</span>
+                </div>
+                <br>
+                <p>${post.postbio}</p>
+                <br>
+                
+                <hr>
+            `;
+
+            postDiv.querySelector(`#like-${post._id}`).addEventListener('click', () => likePost(post._id));
+
+            postsContainer.appendChild(postDiv);
+        });
+    } catch (err) {
+        console.error('Error fetching posts:', err);
+    }
+}
+    // Fetch posts when the page loads
+    fetchPosts();
+
+    // Like function
+    async function likePost(postId) {
+        try {
+            const response = await fetch('/likePost', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ postId })
+            });
+
+            const data = await response.json();
+            document.getElementById(`like-count-${postId}`).innerText = `${data.likes} likes`;
+
+            // Change heart color dynamically
+            const heartIcon = document.getElementById(`like-${postId}`);
+            if (heartIcon.style.color === 'red') {
+                heartIcon.style.color = 'black';
+            } else {
+                heartIcon.style.color = 'red';
+            }
+        } catch (error) {
+            console.error('Error liking post', error);
+        }
+    }
+
+    // Fetch posts when the page loads
+    fetchPosts();
+</script>
+
+</html>

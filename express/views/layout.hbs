@@ -1,0 +1,68 @@
+{{!--
+<!DOCTYPE html>
+<html>
+
+<head>
+  <title>{{title}}</title>
+  <link rel='stylesheet' href='/stylesheets/style.css' />
+</head>
+
+<body>
+  {{{body}}}
+</body>
+
+</html> --}}
+
+
+
+
+
+
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+  <link rel="stylesheet" href="/stylesheets/home.css">
+  <title>{{title}}</title>
+</head>
+
+<body>
+
+  <div class="main">
+    {{#unless hideSidebar}} <!-- If hideSidebar is false, show sidebar -->
+    <div class="sidebar">
+      <h1>Social Media</h1>
+
+      <button onclick="goToHome()"><i class="fa-solid fa-house home-icon"></i>Home</button>
+
+      <button onclick="getProfile()"><i class="fa-solid fa-user profile-icon"></i>Profile</button>
+
+      <form action="/logout">
+        <button type="submit"><i class="fa-solid fa-right-from-bracket logout-icon"></i>Logout</button>
+      </form>
+    </div>
+    {{/unless}}
+
+    <!-- Main Content -->
+    <div class="rightside">
+      {{{body}}} <!-- Page content goes here -->
+    </div>
+  </div>
+
+</body>
+<script>
+  function getProfile() {
+    const userID = localStorage.getItem('userid');
+    window.location.href = `/profile/${userID}`;
+  }
+
+  function goToHome() {
+    window.location.href = '/home';
+  }
+
+</script>
+
+</html>
